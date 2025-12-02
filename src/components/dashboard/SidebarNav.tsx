@@ -16,7 +16,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/dashboard/bookings', icon: Bookmark, label: 'My Bookings' },
+  { href: '/dashboard/bookings', icon: Bookmark, label: 'Booking Management' },
   { href: '/dashboard/profile', icon: User, label: 'Profile' },
 ];
 
@@ -48,7 +48,7 @@ export function SidebarNav() {
                   href={item.href}
                   className={cn(
                     'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:h-8 md:w-8',
-                    pathname === item.href
+                    pathname.startsWith(item.href)
                       ? 'bg-sidebar-accent text-sidebar-accent-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   )}

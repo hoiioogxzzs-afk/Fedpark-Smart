@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/dashboard/bookings', icon: Bookmark, label: 'My Bookings' },
+  { href: '/dashboard/bookings', icon: Bookmark, label: 'Booking Management' },
   { href: '/dashboard/profile', icon: User, label: 'Profile' },
 ];
 
@@ -41,7 +41,7 @@ export function Header() {
   };
 
   const getPageTitle = () => {
-    const currentNav = navItems.find(item => pathname === item.href);
+    const currentNav = navItems.find(item => pathname.startsWith(item.href));
     return currentNav ? currentNav.label : 'Dashboard';
   }
 
@@ -69,7 +69,7 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   className={cn("flex items-center gap-4 px-2.5",
-                    pathname === item.href ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                    pathname.startsWith(item.href) ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   <item.icon className="h-5 w-5" />

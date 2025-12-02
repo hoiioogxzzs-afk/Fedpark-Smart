@@ -24,4 +24,5 @@ export type Booking = {
   endTime: string;
   spotName: string;
   totalCost: number;
+  status: 'active' | 'completed' | 'cancelled';
 };
