@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { ParkingSpotCard } from '@/components/dashboard/ParkingSpotCard';
 import { parkingSpots as allParkingSpots } from '@/lib/data';
 import type { ParkingSpot, Location } from '@/lib/definitions';
@@ -35,7 +35,7 @@ export default function DashboardPage() {
 
   const { toast } = useToast();
 
-  const watchId =_useRef<number | null>(null);
+  const watchId = useRef<number | null>(null);
 
   const startLocationWatch = useCallback(() => {
     if (navigator.geolocation) {
