@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "parking-1",
+      "description": "A multi-level parking garage with cars.",
+      "imageUrl": "https://images.unsplash.com/photo-1611004764893-539518310d7b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwYXJraW5nJTIwZ2FyYWdlfGVufDB8fHx8MTc2NDY2MzgyMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "parking garage"
+    },
+    {
+      "id": "parking-2",
+      "description": "An outdoor parking lot with a few cars under a clear sky.",
+      "imageUrl": "https://images.unsplash.com/photo-1707191907530-cc287c6eb8fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxvdXRkb29yJTIwcGFya2luZ3xlbnwwfHx8fDE3NjQ2OTc0NDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "outdoor parking"
+    },
+    {
+      "id": "parking-3",
+      "description": "Underground parking garage with bright lights.",
+      "imageUrl": "https://images.unsplash.com/photo-1604063165585-e17e9c3c3f0b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx1bmRlcmdyb3VuZCUyMHBhcmtpbmd8ZW58MHx8fHwxNzY0Njk3NDQyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "underground parking"
+    },
+    {
+      "id": "parking-4",
+      "description": "Street side parking with parking meters.",
+      "imageUrl": "https://images.unsplash.com/photo-1589123592035-32858c974713?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdHJlZXQlMjBwYXJraW5nfGVufDB8fHx8MTc2NDYyMjQ4NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "street parking"
+    },
+    {
+      "id": "parking-5",
+      "description": "A modern parking structure with architectural elements.",
+      "imageUrl": "https://images.unsplash.com/photo-1470570094674-ab1a362724c8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBnYXJhZ2V8ZW58MHx8fHwxNzY0Njk3NDQyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern garage"
+    },
+    {
+      "id": "parking-6",
+      "description": "An empty parking lot at dusk.",
+      "imageUrl": "https://images.unsplash.com/photo-1617485019529-edde856115b8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxlbXB0eSUyMGxvdHxlbnwwfHx8fDE3NjQ2OTc0NDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "empty lot"
+    }
+  ]
 }
