@@ -2,6 +2,7 @@ export type User = {
   id: string;
   name: string;
   email: string;
+  phone?: string;
 };
 
 export type ParkingSpot = {
@@ -26,3 +27,34 @@ export type Booking = {
   totalCost: number;
   status: 'active' | 'completed' | 'cancelled';
 };
+
+export type PaymentMethod = {
+  id: string;
+  type: 'visa' | 'mastercard';
+  last4: string;
+  expiry: string;
+  isDefault: boolean;
+};
+
+export type NotificationPreferences = {
+  bookings: {
+    confirmation: boolean;
+    reminders: boolean;
+    cancellation: boolean;
+  },
+  parking: {
+    spotAvailability: boolean;
+    priceChanges: boolean;
+    favoriteSpots: boolean;
+  },
+  federatedLearning: {
+    trainingComplete: boolean;
+    modelUpdates: boolean;
+  },
+  account: {
+    privacyReports: boolean;
+    securityAlerts: boolean;
+    paymentUpdates: boolean;
+    accountChanges: boolean;
+  }
+}

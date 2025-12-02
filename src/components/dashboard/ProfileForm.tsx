@@ -21,9 +21,16 @@ import { Loader2 } from "lucide-react";
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   email: z.string().email({ message: "Invalid email address." }),
+  phone: z.string().optional(),
 });
 
-export function ProfileForm() {
+type ProfileFormProps = {
+  isEditing: boolean;
+  onSave: () => void;
+};
+
+
+export function ProfileForm({ isEditing, onSave }: ProfileFormProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -33,6 +40,7 @@ export function ProfileForm() {
     defaultValues: {
       name: user?.name || "",
       email: user?.email || "",
+      phone: user?.phone || "",
     },
   });
 
@@ -46,6 +54,7 @@ export function ProfileForm() {
         description: "Your information has been saved.",
       });
       setIsLoading(false);
+      onSave();
     }, 1000);
   }
 
@@ -59,7 +68,7 @@ export function ProfileForm() {
             <FormItem>
               <FormLabel>Full Name</FormLabel>
               <FormControl>
-                <Input placeholder="Your Name" {...field} />
+                <Input placeholder="Your Name" {...field} disabled={!isEditing} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -78,9 +87,24 @@ export function ProfileForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" disabled={isLoading}>
-          {isLoading ? <Loader2 className="animate-spin" /> : 'Save Changes'}
-        </Button>
+         <FormField
+          control={form.control}
+          name="phone"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Phone Number</FormLabel>
+              <FormControl>
+                <Input placeholder="(123) 456-7890" {...field} disabled={!isEditing} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        {isEditing && (
+            <Button type="submit" disabled={isLoading}>
+                {isLoading ? <Loader2 className="animate-spin" /> : 'Save Changes'}
+            </Button>
+        )}
       </form>
     </Form>
   );
