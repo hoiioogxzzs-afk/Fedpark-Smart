@@ -1,11 +1,10 @@
 "use client";
 
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { useEffect, useRef } from 'react';
 import type { ParkingSpot } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MapPin, Loader2, AlertCircle } from "lucide-react";
 import L from 'leaflet';
-import { useEffect } from 'react';
 
 // Fix for default icon path issue with webpack
 if (typeof window !== 'undefined') {
@@ -17,27 +16,68 @@ if (typeof window !== 'undefined') {
   });
 }
 
-
 type ParkingMapProps = {
   userLocation: { latitude: number; longitude: number } | null;
   spots: ParkingSpot[];
   error: string | null;
 };
 
-const RecenterAutomatically = ({lat, lon}: {lat: number, lon: number}) => {
-    const map = useMap();
-     useEffect(() => {
-        if (lat && lon) {
-            map.setView([lat, lon]);
-        }
-     }, [lat, lon, map]);
-     return null;
-}
-
 export function ParkingMap({ userLocation, spots, error }: ParkingMapProps) {
+  const mapRef = useRef<HTMLDivElement>(null);
+  const mapInstance = useRef<L.Map | null>(null);
   const defaultPosition: [number, number] = [34.052235, -118.243683]; // Default to LA
-  const position = userLocation ? [userLocation.latitude, userLocation.longitude] : defaultPosition;
   
+  useEffect(() => {
+    if (mapRef.current && !mapInstance.current) {
+        const position = userLocation ? [userLocation.latitude, userLocation.longitude] : defaultPosition;
+        const map = L.map(mapRef.current).setView(position, 13);
+        mapInstance.current = map;
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+    }
+
+    // Handle map updates
+    if (mapInstance.current) {
+        const map = mapInstance.current;
+        
+        // Update view when user location changes
+        if (userLocation) {
+            map.setView([userLocation.latitude, userLocation.longitude], map.getZoom());
+            // Add or update user marker
+            const userMarker = L.marker([userLocation.latitude, userLocation.longitude]).addTo(map);
+            userMarker.bindPopup("You are here").openPopup();
+        }
+
+        // Clear existing spot markers before adding new ones
+        map.eachLayer((layer) => {
+            if (layer instanceof L.Marker && (layer.getLatLng().lat !== userLocation?.latitude || layer.getLatLng().lng !== userLocation?.longitude)) {
+                map.removeLayer(layer);
+            }
+        });
+        
+        // Add parking spot markers
+        spots.forEach(spot => {
+            const marker = L.marker([spot.latitude, spot.longitude]).addTo(map);
+            marker.bindPopup(`
+                <div class='font-headline font-semibold'>${spot.name}</div>
+                <div>${spot.address}</div>
+                <div>$${spot.pricePerHour.toFixed(2)}/hr</div>
+                <div>${spot.availableSpots} / ${spot.totalSpots} available</div>
+            `);
+        });
+    }
+
+    // Cleanup on unmount
+    return () => {
+        if (mapInstance.current) {
+            mapInstance.current.remove();
+            mapInstance.current = null;
+        }
+    };
+  }, [userLocation, spots, defaultPosition]);
+
   return (
     <Card className="h-full min-h-[400px] md:h-[calc(100vh-12rem)] flex flex-col">
       <CardHeader>
@@ -46,36 +86,9 @@ export function ParkingMap({ userLocation, spots, error }: ParkingMapProps) {
             Parking Map
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex-grow">
-        <MapContainer
-            center={position} 
-            zoom={13} 
-            scrollWheelZoom={true} 
-            className='h-full w-full rounded-md'
-        >
-            <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            {userLocation && (
-                 <Marker position={[userLocation.latitude, userLocation.longitude]}>
-                    <Popup>You are here</Popup>
-                </Marker>
-            )}
-            {spots.map(spot => (
-                <Marker key={spot.id} position={[spot.latitude, spot.longitude]}>
-                    <Popup>
-                        <div className='font-headline font-semibold'>{spot.name}</div>
-                        <div>{spot.address}</div>
-                        <div>${spot.pricePerHour.toFixed(2)}/hr</div>
-                        <div>{spot.availableSpots} / {spot.totalSpots} available</div>
-                    </Popup>
-                </Marker>
-            ))}
-            {userLocation && <RecenterAutomatically lat={userLocation.latitude} lon={userLocation.longitude} />}
-        </MapContainer>
-        
-        <div className="mt-2 text-xs text-muted-foreground">
+      <CardContent className="flex-grow p-0">
+        <div ref={mapRef} className="h-full w-full rounded-b-md" />
+        <div className="p-6 pt-2 text-xs text-muted-foreground">
              {error ? (
               <p className="text-destructive flex items-center"><AlertCircle className="h-4 w-4 mr-1"/> Location Error: {error}</p>
             ) : !userLocation && (
