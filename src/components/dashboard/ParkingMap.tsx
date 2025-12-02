@@ -8,12 +8,14 @@ import L from 'leaflet';
 import { useEffect } from 'react';
 
 // Fix for default icon path issue with webpack
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-});
+if (typeof window !== 'undefined') {
+  delete (L.Icon.Default.prototype as any)._getIconUrl;
+  L.Icon.Default.mergeOptions({
+    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+  });
+}
 
 
 type ParkingMapProps = {
@@ -25,7 +27,9 @@ type ParkingMapProps = {
 const RecenterAutomatically = ({lat, lon}: {lat: number, lon: number}) => {
     const map = useMap();
      useEffect(() => {
-        map.setView([lat, lon]);
+        if (lat && lon) {
+            map.setView([lat, lon]);
+        }
      }, [lat, lon, map]);
      return null;
 }
@@ -33,6 +37,15 @@ const RecenterAutomatically = ({lat, lon}: {lat: number, lon: number}) => {
 export function ParkingMap({ userLocation, spots, error }: ParkingMapProps) {
   const defaultPosition: [number, number] = [34.052235, -118.243683]; // Default to LA
   const position = userLocation ? [userLocation.latitude, userLocation.longitude] : defaultPosition;
+  
+  if (typeof window === 'undefined') {
+    return (
+      <Card className="h-full min-h-[400px] md:h-[calc(100vh-12rem)] flex flex-col items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Loading Map...</p>
+      </Card>
+    );
+  }
   
   return (
     <Card className="h-full min-h-[400px] md:h-[calc(100vh-12rem)] flex flex-col">
@@ -43,7 +56,18 @@ export function ParkingMap({ userLocation, spots, error }: ParkingMapProps) {
         </CardTitle>
       </CardHeader>
       <CardContent className="flex-grow">
-        <MapContainer center={position} zoom={13} scrollWheelZoom={true} className='h-full w-full rounded-md'>
+        <MapContainer
+            key={JSON.stringify(position)} // Force re-render when position changes
+            center={position} 
+            zoom={13} 
+            scrollWheelZoom={true} 
+            className='h-full w-full rounded-md'
+            placeholder={
+                <div className="flex items-center justify-center h-full">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+            }
+        >
             <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
