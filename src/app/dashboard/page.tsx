@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { MapPlaceholder } from '@/components/dashboard/MapPlaceholder';
+import { ParkingMap } from '@/components/dashboard/ParkingMap';
 import { ParkingSpotCard } from '@/components/dashboard/ParkingSpotCard';
 import { parkingSpots } from '@/lib/data';
 import type { ParkingSpot } from '@/lib/definitions';
@@ -60,7 +60,7 @@ export default function DashboardPage() {
             </Button>
         </div>
         <div className={view === 'map' ? 'block' : 'hidden md:block'}>
-            <MapPlaceholder userLocation={userLocation} spots={parkingSpots} error={locationError} />
+            <ParkingMap userLocation={userLocation} spots={parkingSpots} error={locationError} />
         </div>
         <div className={view === 'list' ? 'block md:hidden' : 'hidden'}>
              <ScrollArea className="h-[calc(100vh-14rem)] rounded-md">
