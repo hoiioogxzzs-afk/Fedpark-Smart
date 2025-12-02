@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { ParkingMap } from '@/components/dashboard/ParkingMap';
 import { ParkingSpotCard } from '@/components/dashboard/ParkingSpotCard';
 import { parkingSpots } from '@/lib/data';
 import type { ParkingSpot } from '@/lib/definitions';
@@ -10,6 +9,13 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { List, Map } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const ParkingMap = dynamic(() => import('@/components/dashboard/ParkingMap').then(mod => mod.ParkingMap), {
+  ssr: false,
+  loading: () => <Skeleton className="h-full w-full" />,
+});
 
 type Location = {
   latitude: number;
@@ -59,7 +65,7 @@ export default function DashboardPage() {
                 {view === 'map' ? 'List View' : 'Map View'}
             </Button>
         </div>
-        <div className={view === 'map' ? 'block' : 'hidden md:block'}>
+        <div className={view === 'map' ? 'block h-full md:block' : 'hidden md:block h-full'}>
             <ParkingMap userLocation={userLocation} spots={parkingSpots} error={locationError} />
         </div>
         <div className={view === 'list' ? 'block md:hidden' : 'hidden'}>

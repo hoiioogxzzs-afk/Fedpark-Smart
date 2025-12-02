@@ -38,15 +38,6 @@ export function ParkingMap({ userLocation, spots, error }: ParkingMapProps) {
   const defaultPosition: [number, number] = [34.052235, -118.243683]; // Default to LA
   const position = userLocation ? [userLocation.latitude, userLocation.longitude] : defaultPosition;
   
-  if (typeof window === 'undefined') {
-    return (
-      <Card className="h-full min-h-[400px] md:h-[calc(100vh-12rem)] flex flex-col items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Loading Map...</p>
-      </Card>
-    );
-  }
-  
   return (
     <Card className="h-full min-h-[400px] md:h-[calc(100vh-12rem)] flex flex-col">
       <CardHeader>
@@ -57,16 +48,10 @@ export function ParkingMap({ userLocation, spots, error }: ParkingMapProps) {
       </CardHeader>
       <CardContent className="flex-grow">
         <MapContainer
-            key={JSON.stringify(position)} // Force re-render when position changes
             center={position} 
             zoom={13} 
             scrollWheelZoom={true} 
             className='h-full w-full rounded-md'
-            placeholder={
-                <div className="flex items-center justify-center h-full">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-            }
         >
             <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
