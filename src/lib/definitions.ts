@@ -5,16 +5,22 @@ export type User = {
   phone?: string;
 };
 
+export type Location = {
+  latitude: number;
+  longitude: number;
+};
+
 export type ParkingSpot = {
   id: string;
   name: string;
   address: string;
   latitude: number;
   longitude: number;
-  pricePerHour: number;
-  availableSpots: number;
-  totalSpots: number;
-  imageId: string;
+  rate: number;
+  status: 'available' | 'reserved' | 'occupied';
+  type: 'covered' | 'multi-level' | 'underground' | 'open-air';
+  security: ('CCTV' | 'guards' | 'biometric access')[];
+  amenities: ('EV charging' | 'valet' | 'wheelchair access')[];
 };
 
 export type Booking = {

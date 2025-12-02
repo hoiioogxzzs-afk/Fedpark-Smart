@@ -1,35 +1,45 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { ParkingSpotCard } from '@/components/dashboard/ParkingSpotCard';
-import { parkingSpots } from '@/lib/data';
-import type { ParkingSpot } from '@/lib/definitions';
+import { parkingSpots as allParkingSpots } from '@/lib/data';
+import type { ParkingSpot, Location } from '@/lib/definitions';
 import { getDistance } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { List, Map } from 'lucide-react';
+import { List, Map as MapIcon, Compass, Search, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Sidebar } from '@/components/dashboard/map/Sidebar';
+import { BookingModal } from '@/components/modals/BookingModal';
+import { NavigationBanner } from '@/components/dashboard/map/NavigationBanner';
+import { useToast } from '@/hooks/use-toast';
 
-const ParkingMap = dynamic(() => import('@/components/dashboard/ParkingMap').then(mod => mod.ParkingMap), {
+const ParkingMap = dynamic(() => import('@/components/dashboard/ParkingMap'), {
   ssr: false,
-  loading: () => <Skeleton className="h-full w-full" />,
+  loading: () => <Skeleton className="h-full w-full rounded-lg" />,
 });
 
-type Location = {
-  latitude: number;
-  longitude: number;
-};
 
 export default function DashboardPage() {
   const [userLocation, setUserLocation] = useState<Location | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [view, setView] = useState<'map' | 'list'>('map');
+  
+  const [spots, setSpots] = useState<ParkingSpot[]>(allParkingSpots);
+  const [selectedSpot, setSelectedSpot] = useState<ParkingSpot | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  useEffect(() => {
+  const [isBookingModalOpen, setBookingModalOpen] = useState(false);
+  const [isNavigating, setIsNavigating] = useState(false);
+
+  const { toast } = useToast();
+
+  const watchId =_useRef<number | null>(null);
+
+  const startLocationWatch = useCallback(() => {
     if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
+      watchId.current = navigator.geolocation.watchPosition(
         (position) => {
           setUserLocation({
             latitude: position.coords.latitude,
@@ -38,62 +48,144 @@ export default function DashboardPage() {
           setLocationError(null);
         },
         (error) => {
-          setLocationError(error.message);
-        }
+           setLocationError("Could not get your location. Please enable location services.");
+           console.error(error.message);
+        },
+        { enableHighAccuracy: true }
       );
     } else {
       setLocationError("Geolocation is not supported by this browser.");
     }
   }, []);
 
-  const sortedSpots = userLocation
-    ? [...parkingSpots].sort((a, b) => {
-        const distA = getDistance(userLocation.latitude, userLocation.longitude, a.latitude, a.longitude);
-        const distB = getDistance(userLocation.latitude, userLocation.longitude, b.latitude, b.longitude);
-        return distA - distB;
-      })
-    : parkingSpots;
-    
+  useEffect(() => {
+    startLocationWatch();
+    return () => {
+      if (watchId.current) {
+        navigator.geolocation.clearWatch(watchId.current);
+      }
+    };
+  }, [startLocationWatch]);
+
+  const spotsWithDistance = useMemo(() => {
+    if (!userLocation) return spots.map(spot => ({ ...spot, distance: undefined }));
+    return spots.map(spot => ({
+      ...spot,
+      distance: getDistance(userLocation.latitude, userLocation.longitude, spot.latitude, spot.longitude)
+    }));
+  }, [spots, userLocation]);
+
+  const handleSelectSpot = (spot: ParkingSpot | null) => {
+    setSelectedSpot(spot);
+    if(spot && view === 'map') {
+      if(window.innerWidth < 768) { // md breakpoint
+        setSidebarOpen(false);
+      }
+    }
+  };
+
+  const handleRecenter = () => {
+    startLocationWatch(); // Re-trigger location fetch
+  };
+
+  const handleBookNow = (spot: ParkingSpot) => {
+    setSelectedSpot(spot);
+    setBookingModalOpen(true);
+  };
+  
+  const handleBookingConfirm = () => {
+    if(!selectedSpot) return;
+    setBookingModalOpen(false);
+    toast({
+        title: "Booking Confirmed!",
+        description: `Your spot at ${selectedSpot.name} is reserved.`,
+    });
+    // In a real app, this would redirect or update booking state
+    // For now, we'll just close the modal.
+  };
+  
+  const handleStartNavigation = (spot: ParkingSpot) => {
+    if (!userLocation) {
+      toast({ variant: 'destructive', title: 'Location unknown', description: 'Cannot start navigation without your location.'});
+      return;
+    }
+    setSelectedSpot(spot);
+    setIsNavigating(true);
+  };
+  
+  const handleStopNavigation = () => {
+    setIsNavigating(false);
+    // Don't clear selected spot, user might still be interested
+  }
+
   const toggleView = () => setView(v => v === 'map' ? 'list' : 'map');
 
   return (
-    <div className="grid h-full grid-cols-1 gap-6 md:grid-cols-3 lg:grid-cols-4">
-      <div className="md:col-span-2 lg:col-span-3 h-[calc(100vh-10rem)] md:h-auto">
-        <div className='flex justify-end mb-2 md:hidden'>
-            <Button onClick={toggleView} variant="outline" size="sm">
-                {view === 'map' ? <List className="mr-2 h-4 w-4" /> : <Map className="mr-2 h-4 w-4" />}
-                {view === 'map' ? 'List View' : 'Map View'}
-            </Button>
-        </div>
-        <div className={view === 'map' ? 'block h-full md:block' : 'hidden md:block h-full'}>
-            <ParkingMap userLocation={userLocation} spots={parkingSpots} error={locationError} />
-        </div>
-        <div className={view === 'list' ? 'block md:hidden' : 'hidden'}>
-             <ScrollArea className="h-[calc(100vh-14rem)] rounded-md">
-                <div className="space-y-4">
-                  {sortedSpots.map((spot) => (
-                    <ParkingSpotCard key={spot.id} spot={spot} userLocation={userLocation} />
-                  ))}
-                </div>
-              </ScrollArea>
-        </div>
+    <>
+      <div className="h-[calc(100vh-5rem)] w-full flex overflow-hidden">
+        <Sidebar 
+            spots={spotsWithDistance} 
+            onSelectSpot={handleSelectSpot}
+            selectedSpot={selectedSpot}
+            onBookNow={handleBookNow}
+            onNavigate={handleStartNavigation}
+            onFilterChange={setSpots}
+            isOpen={sidebarOpen}
+            setIsOpen={setSidebarOpen}
+        />
+        <main className="flex-1 h-full relative">
+            <div className="absolute top-2 right-2 z-10 flex gap-2">
+                <Button onClick={handleRecenter} variant="outline" size="icon" className="bg-background">
+                    <Compass className="h-5 w-5" />
+                </Button>
+                <Button onClick={toggleView} variant="outline" size="sm" className="md:hidden bg-background">
+                    {view === 'map' ? <List className="mr-2 h-4 w-4" /> : <MapIcon className="mr-2 h-4 w-4" />}
+                    {view === 'map' ? 'List View' : 'Map View'}
+                </Button>
+            </div>
+            
+             {isNavigating && selectedSpot && (
+                <NavigationBanner spot={selectedSpot} onStop={handleStopNavigation} />
+            )}
+            
+            <div className={view === 'map' ? 'block h-full' : 'hidden h-full md:block'}>
+                <ParkingMap 
+                    userLocation={userLocation} 
+                    spots={spots} 
+                    error={locationError} 
+                    selectedSpot={selectedSpot}
+                    onSelectSpot={handleSelectSpot}
+                    onBookNow={handleBookNow}
+                    isNavigating={isNavigating}
+                />
+            </div>
+            <div className={view === 'list' ? 'block md:hidden h-full p-4 bg-muted/20' : 'hidden'}>
+                <ScrollArea className="h-full rounded-md">
+                    <div className="space-y-4">
+                    {spotsWithDistance.map((spot) => (
+                        <ParkingSpotCard 
+                            key={spot.id} 
+                            spot={spot}
+                            onBookNow={() => handleBookNow(spot)}
+                            onNavigate={() => handleStartNavigation(spot)}
+                            onSelect={() => handleSelectSpot(spot)}
+                            isSelected={selectedSpot?.id === spot.id}
+                        />
+                    ))}
+                    </div>
+                </ScrollArea>
+            </div>
+        </main>
       </div>
-      <div className="hidden md:block">
-        <h2 className="text-xl font-headline font-semibold mb-4 text-primary">Nearby Parking</h2>
-        {!userLocation && !locationError && (
-          <div className="flex items-center text-muted-foreground">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            <span>Getting your location...</span>
-          </div>
-        )}
-        <ScrollArea className="h-[calc(100vh-14rem)] rounded-md">
-          <div className="space-y-4">
-            {sortedSpots.map((spot) => (
-              <ParkingSpotCard key={spot.id} spot={spot} userLocation={userLocation} />
-            ))}
-          </div>
-        </ScrollArea>
-      </div>
-    </div>
+
+      {isBookingModalOpen && selectedSpot && (
+        <BookingModal 
+          isOpen={isBookingModalOpen}
+          onClose={() => setBookingModalOpen(false)}
+          onConfirm={handleBookingConfirm}
+          spot={selectedSpot}
+        />
+      )}
+    </>
   );
 }
